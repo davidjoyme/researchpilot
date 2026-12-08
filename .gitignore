@@ -1,0 +1,16 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Local data
+data/*.db
+data/*.db-*
+evals/results/*.json
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

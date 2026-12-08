@@ -1,0 +1,33 @@
+# Your ideal customer profile. Edit freely: the scorer reads this file at runtime.
+# Pretend product: a tool that helps B2B sales teams research accounts faster.
+name: B2B software company scaling an outbound sales team
+criteria:
+  - name: b2b_software
+    weight: 0.25
+    description: Sells software or a platform to businesses (not consumers).
+    keywords: [saas, platform, b2b, software, api, enterprise]
+  - name: sales_team_growth
+    weight: 0.25
+    description: Is hiring or growing sales roles (SDR, BDR, AE, RevOps, sales leadership).
+    keywords: [sdr, bdr, account executive, sales development, revops, hiring, sales team]
+  - name: company_size
+    weight: 0.15
+    description: Roughly 50-1,000 employees. Too small has no sales team; too large buys top-down.
+    keywords: [employees, team of, headcount, series b, series c]
+  - name: buying_trigger
+    weight: 0.25
+    description: A recent event that creates urgency (funding, new market, launch, new sales leader).
+    keywords: [raised, series, funding, launch, expan, new market, appointed, joins as]
+  - name: outbound_motion
+    weight: 0.10
+    description: Evidence they sell outbound (book a demo, contact sales, sales-led pricing).
+    keywords: [book a demo, contact sales, talk to sales, request a demo, custom pricing]
+tiers:
+  A: 70   # score >= 70
+  B: 45   # score >= 45, else C
+# Titles to look for in step 4 (contacts)
+target_titles:
+  - VP of Sales
+  - Head of Sales Development
+  - Director of Revenue Operations
+  - Chief Revenue Officer

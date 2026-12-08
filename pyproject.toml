@@ -1,0 +1,9 @@
+# Blocks commits that contain API keys.
+# Uses the gitleaks program installed on your machine (no Go toolchain needed):
+#   Windows: winget install gitleaks     macOS: brew install gitleaks
+# Then once per clone: pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks-system

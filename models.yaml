@@ -1,0 +1,46 @@
+# Models compared in the evaluation. Prices are USD per million tokens.
+# Check each provider's pricing page before you publish results: prices change.
+models:
+  claude:
+    provider: anthropic
+    model: claude-sonnet-5-5
+    api_key_env: ANTHROPIC_API_KEY
+    input_per_mtok: 3.00
+    output_per_mtok: 15.00
+  gpt:
+    provider: openai
+    model: gpt-4.1-mini
+    api_key_env: OPENAI_API_KEY
+    input_per_mtok: 0.40
+    output_per_mtok: 1.60
+  qwen:
+    # Qwen3.8 Flash on Alibaba Cloud Model Studio (DashScope), OpenAI-compatible mode.
+    # The base URL depends on your workspace and region; copy it from the Model Studio
+    # console into DASHSCOPE_BASE_URL, e.g.
+    #   https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1  (Singapore)
+    #   https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/compatible-mode/v1       (Virginia)
+    provider: openai_compatible
+    model: qwen3.8-flash
+    base_url_env: DASHSCOPE_BASE_URL
+    api_key_env: DASHSCOPE_API_KEY
+    # Thinking is on by default for Qwen3.8. Off = faster and cheaper; the eval can compare both.
+    extra_body:
+      enable_thinking: false
+    # Check current prices for your region in the Model Studio console.
+    input_per_mtok: 0.16
+    output_per_mtok: 0.47
+  open:
+    # Any OpenAI-compatible endpoint works: Together, Groq, Fireworks, or a local Ollama
+    # (base_url: http://localhost:11434/v1, api_key_env can point at any non-empty var).
+    provider: openai_compatible
+    model: meta-llama/Llama-3.3-70B-Instruct-Turbo
+    base_url: https://api.together.xyz/v1
+    api_key_env: TOGETHER_API_KEY
+    input_per_mtok: 0.88
+    output_per_mtok: 0.88
+  mock:
+    # Deterministic offline model used for tests, CI and the keyless demo.
+    provider: mock
+    model: mock-1
+    input_per_mtok: 0
+    output_per_mtok: 0

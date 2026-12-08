@@ -1,0 +1,31 @@
+{
+  "name": "ResearchPilot: reply alert to Slack",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "researchpilot-reply", "options": {} },
+      "name": "Reply webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "researchpilot-reply"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "PASTE_YOUR_SLACK_INCOMING_WEBHOOK_URL_HERE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"text\": \"*\" + $json.body.classification.label.replace('_', ' ') + \"* reply from \" + $json.body.contact.name + \", \" + $json.body.contact.title + \" at \" + $json.body.contact.company + \"\\n>\" + $json.body.reply + \"\\nNext step: \" + $json.body.next_step + ($json.body.simulated ? \"  (simulated reply)\" : \"\") } }}",
+        "options": {}
+      },
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 0]
+    }
+  ],
+  "connections": {
+    "Reply webhook": { "main": [[{ "node": "Post to Slack", "type": "main", "index": 0 }]] }
+  },
+  "settings": {}
+}

@@ -1,0 +1,20 @@
+# Local test services. Nothing here sends real email.
+#   docker compose up -d mailpit          -> test inbox at http://localhost:8025 (SMTP on 1025)
+#   docker compose --profile n8n up -d    -> also starts n8n at http://localhost:5678
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+  n8n:
+    image: n8nio/n8n:latest
+    profiles: ["n8n"]
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:

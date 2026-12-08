@@ -1,0 +1,11 @@
+{
+  "note": "Fictional company used for offline tests and the keyless demo.",
+  "sources": [
+    {"url": "https://northwind.example/", "title": "Northwind Analytics - Revenue intelligence for B2B teams",
+     "text": "Northwind Analytics is a B2B SaaS platform that helps revenue teams forecast pipeline. Over 400 companies use our software to plan quarters. Book a demo with our sales team today."},
+    {"url": "https://northwind.example/careers", "title": "Careers",
+     "text": "We are a team of 220 employees across Boston and London. We are hiring six SDR roles and an account executive for our new EMEA sales team. Join a fast-growing team."},
+    {"url": "https://news.example/northwind-series-b", "title": "Northwind raises $40M Series B",
+     "text": "Northwind Analytics raised a $40 million Series B to expand into Europe. The company said it will double its sales development team by next spring."}
+  ]
+}
