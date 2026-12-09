@@ -43,6 +43,25 @@ def summary_text(r: Research, fit: FitScore, openers: list[Opener]) -> str:
     return "\n".join(lines)
 
 
+def _json_or_explain(r: httpx.Response, what: str) -> dict:
+    """Parse JSON, or explain what came back instead (usually a redirect or an HTML login page)."""
+    if not r.content:
+        if 300 <= r.status_code < 400:
+            raise RuntimeError(
+                f"{what}: got a {r.status_code} redirect to {r.headers.get('location', '?')}. "
+                "For Salesforce this usually means SF_DOMAIN is wrong: use your My Domain, "
+                "e.g. yourname-dev-ed.develop.my.salesforce.com (not a lightning.force.com address)."
+            )
+        return {}
+    try:
+        return r.json()
+    except ValueError:
+        raise RuntimeError(
+            f"{what}: expected JSON but got {r.status_code} {r.headers.get('content-type', '?')} from {r.url.host}. "
+            "For Salesforce, check SF_DOMAIN is your My Domain ending in .my.salesforce.com."
+        ) from None
+
+
 class _Base:
     name = "base"
 
@@ -60,7 +79,7 @@ class _Base:
         r = self.client.request(method, url, json=body, headers=self._headers())
         if r.status_code >= 400:
             raise RuntimeError(f"{self.name} {what} failed ({r.status_code}): {r.text[:300]}")
-        return r.json() if r.content else {}
+        return _json_or_explain(r, f"{self.name} {what}")
 
     def _headers(self) -> dict:  # pragma: no cover
         raise NotImplementedError
@@ -147,7 +166,7 @@ class Salesforce(_Base):
         )
         if r.status_code >= 400:
             raise RuntimeError(f"Salesforce login failed ({r.status_code}): {r.text[:300]}")
-        data = r.json()
+        data = _json_or_explain(r, "Salesforce login")
         self.token, self.instance = data["access_token"], data.get("instance_url", self.instance)
 
     def _headers(self):

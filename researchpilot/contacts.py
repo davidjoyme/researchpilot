@@ -53,7 +53,9 @@ def apollo_contacts(research: Research, titles: list[str], api_key: str, limit: 
         headers={"X-Api-Key": api_key, "Accept": "application/json", "Cache-Control": "no-cache"},
         timeout=20,
     )
-    r.raise_for_status()
+    if r.status_code >= 400:
+        # Surface Apollo's own reason (e.g. API_INACCESSIBLE) instead of a bare status code.
+        raise httpx.HTTPStatusError(f"Apollo {r.status_code}: {r.text[:200]}", request=r.request, response=r)
     out = []
     for p in r.json().get("people", [])[:limit]:
         out.append(
