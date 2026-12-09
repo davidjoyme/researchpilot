@@ -77,6 +77,7 @@ class Settings:
     n8n_webhook_url: str | None
     slack_webhook_url: str | None
     clay_webhook_url: str | None
+    clay_webhook_token: str | None
     # --- CRM ---
     crm: str  # none | hubspot | salesforce | both
     crm_dry_run: bool
@@ -117,6 +118,7 @@ def load_settings() -> Settings:
         n8n_webhook_url=os.getenv("N8N_WEBHOOK_URL") or None,
         slack_webhook_url=os.getenv("SLACK_WEBHOOK_URL") or None,
         clay_webhook_url=os.getenv("CLAY_WEBHOOK_URL") or None,
+        clay_webhook_token=os.getenv("CLAY_WEBHOOK_TOKEN") or None,
         crm=os.getenv("CRM", "hubspot").strip().lower(),
         # Writes to the CRM only when this is false AND the CRM's keys are set.
         crm_dry_run=_bool("CRM_DRY_RUN", True),

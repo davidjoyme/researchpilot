@@ -16,9 +16,9 @@ LABEL_EMOJI = {
 }
 
 
-def _post(url: str, payload: dict) -> dict:
+def _post(url: str, payload: dict, headers: dict | None = None) -> dict:
     try:
-        r = httpx.post(url, json=payload, timeout=15)
+        r = httpx.post(url, json=payload, headers=headers, timeout=15)
         return {"ok": r.status_code < 400, "status": r.status_code}
     except httpx.HTTPError as exc:
         return {"ok": False, "error": str(exc)}
@@ -72,4 +72,8 @@ def push_to_clay(r: Research, fit: FitScore, openers: list[Opener], settings: Se
     row = clay_row(r, fit, openers)
     if not settings.clay_webhook_url or settings.demo_mode:
         return {"ok": False, "skipped": "no CLAY_WEBHOOK_URL" if not settings.clay_webhook_url else "demo mode", "row": row}
-    return {**_post(settings.clay_webhook_url, row), "row": row}
+    # Same domain again updates its existing row instead of adding a duplicate.
+    headers = {"x-clay-webhook-idempotency-key": f"researchpilot-{r.domain}"}
+    if settings.clay_webhook_token:
+        headers["x-clay-webhook-auth"] = settings.clay_webhook_token
+    return {**_post(settings.clay_webhook_url, row, headers), "row": row}
