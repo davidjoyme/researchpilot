@@ -42,7 +42,7 @@ with st.sidebar:
     st.markdown("**Safety**")
     st.markdown(f"- Mode: `{'DEMO' if settings.demo_mode else 'LOCAL'}`")
     st.markdown(f"- Sending: `{effective_mode(settings)}`")
-    st.markdown(f"- Contacts: `{'made-up (.example)' if settings.demo_mode or not settings.apollo_api_key else 'Apollo (no emails)'}`")
+    st.markdown(f"- Contacts: `{'made-up (example.com)' if settings.demo_mode or not settings.apollo_api_key else 'Apollo (no emails)'}`")
     runs, spend = store.usage_today()
     st.markdown(f"- Today: {runs}/{settings.daily_run_cap} runs · ${spend:.3f}/${settings.daily_spend_limit_usd:.2f}")
     st.caption("No email in this demo can reach a real person.")
@@ -135,7 +135,7 @@ with tabs[3]:
         if st.button(f"Send ({effective_mode(settings)})"):
             res = send(run.contacts[i], e, settings, store)
             (st.success if res.sent else st.info)(res.detail)
-            st.caption("Request body for Instantly:")
+            st.caption(f"Request body for {settings.sequencer.title()}:")
             st.json(res.payload)
 
 with tabs[4]:

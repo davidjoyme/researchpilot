@@ -19,7 +19,7 @@ def test_full_run_offline():
     _, _, r = run()
     assert r.research.signals and all(sig.grounded for sig in r.research.signals)
     assert 0 <= r.fit.score <= 100 and r.fit.tier in "ABC"
-    assert len(r.contacts) == 3 and all(c.email.endswith(".example") for c in r.contacts)
+    assert len(r.contacts) == 3 and all(c.email.endswith(".example.com") for c in r.contacts)
     assert all(o.grounded for o in r.openers)
 
 
@@ -50,7 +50,7 @@ def test_demo_mode_never_sends():
     s, store, r = run()
     res = send(r.contacts[0], r.emails[0], s, store)
     assert res.mode == "dry_run" and not res.sent
-    assert res.payload["email"].endswith(".example")
+    assert res.payload["leads"][0]["email"].endswith(".example.com")
 
 
 def test_live_blocked_without_explicit_permission(monkeypatch):
@@ -63,6 +63,7 @@ def test_live_blocked_without_explicit_permission(monkeypatch):
 
 def test_allowlist():
     assert allowed_domain("a@acme.example", (".example",))
+    assert allowed_domain("a@acme.example.com", ("example.com",))
     assert not allowed_domain("ceo@realcompany.com", (".example",))
     assert allowed_domain("me@mydomain.com", ("mydomain.com",))
 
@@ -103,3 +104,33 @@ def test_budget_cap(monkeypatch):
 def test_parse_json_handles_fences():
     assert parse_json('```json\n{"a": 1}\n```') == {"a": 1}
     assert parse_json('Sure! {"a": 2} hope that helps') == {"a": 2}
+
+
+def test_instantly_payload_matches_bulk_add_api():
+    s, _, r = run()
+    from researchpilot.outreach import build_payload
+    p = build_payload(r.contacts[0], r.emails[0], s)
+    assert set(p) == {"campaign_id", "leads"} and p["leads"][0]["email"] == r.contacts[0].email
+
+
+def test_smartlead_live_adds_lead_without_leaking_key(monkeypatch):
+    import httpx
+    from researchpilot import outreach
+    monkeypatch.setenv("DEMO_MODE", "false")
+    monkeypatch.setenv("SEND_MODE", "live")
+    monkeypatch.setenv("ALLOW_LIVE_SEND", "true")
+    monkeypatch.setenv("SEQUENCER", "smartlead")
+    monkeypatch.setenv("SMARTLEAD_API_KEY", "secret-test-key")
+    monkeypatch.setenv("SMARTLEAD_CAMPAIGN_ID", "123")
+    seen = {}
+
+    def fake_post(url, params=None, json=None, headers=None, timeout=None):
+        seen.update(url=url, params=params, json=json)
+        return httpx.Response(200, json={"added_count": 1})
+
+    monkeypatch.setattr(outreach.httpx, "post", fake_post)
+    s, store, r = run()
+    res = outreach.send(r.contacts[0], r.emails[0], s, store)
+    assert res.sent and "Nothing is emailed" in res.detail
+    assert seen["url"].endswith("/campaigns/123/leads") and seen["params"] == {"api_key": "secret-test-key"}
+    assert "secret-test-key" not in str(res.payload) and "secret-test-key" not in str(store.events())

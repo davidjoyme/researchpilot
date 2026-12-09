@@ -81,6 +81,9 @@ class HubSpot(_Base):
     BASE = "https://api.hubapi.com"
 
     def __init__(self, token: str | None, dry_run: bool):
+        token = (token or "").strip().strip('"').strip("'")
+        if token.lower().startswith("bearer "):
+            token = token[7:].strip()  # accept keys pasted with a "Bearer " prefix
         super().__init__(dry_run or not token)
         self.token = token
 

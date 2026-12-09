@@ -48,7 +48,8 @@ def main() -> None:
             print(f"  {c.full_name}, {c.title}\n    → {o.text or '(no opener: ' + '; '.join(o.issues) + ')'}")
     elif args.command == "sync":
         for res in sync_all(settings, r, fit, run.contacts, run.openers):
-            print(f"\n{res.crm}: {'DRY RUN' if res.dry_run else 'WRITTEN'}" + (f"  ERROR: {res.error}" if res.error else ""))
+            status = "DRY RUN" if res.dry_run else ("FAILED" if res.error else "WRITTEN")
+            print(f"\n{res.crm}: {status}" + (f"\n  ERROR: {res.error}" if res.error else ""))
             for a in res.actions:
                 print(f"  {a['method']:<6} {a['action']}")
     elif args.command == "clay":

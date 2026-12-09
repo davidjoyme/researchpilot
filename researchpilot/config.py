@@ -66,8 +66,11 @@ class Settings:
     # --- integrations ---
     apollo_api_key: str | None
     hubspot_token: str | None
+    sequencer: str  # instantly | smartlead
     instantly_api_key: str | None
     instantly_campaign_id: str | None
+    smartlead_api_key: str | None
+    smartlead_campaign_id: str | None
     smtp_host: str
     smtp_port: int
     from_email: str
@@ -91,9 +94,9 @@ def load_settings() -> Settings:
         demo_mode=_bool("DEMO_MODE", True),
         send_mode=send_mode,
         allow_live_send=_bool("ALLOW_LIVE_SEND", False),
-        # Domain suffixes we may email. ".example" is reserved (RFC 2606) and can never
-        # reach a real person, so synthetic contacts can safely go to Mailpit.
-        recipient_allowlist=_list("RECIPIENT_ALLOWLIST", ".example"),
+        # Domains we may email. example.com and .example are reserved (RFC 2606) and can
+        # never reach a real person, so synthetic contacts can safely go to Mailpit.
+        recipient_allowlist=_list("RECIPIENT_ALLOWLIST", "example.com,.example"),
         daily_run_cap=int(os.getenv("DAILY_RUN_CAP", "50")),
         daily_spend_limit_usd=float(os.getenv("DAILY_SPEND_LIMIT_USD", "2.00")),
         default_model=os.getenv("DEFAULT_MODEL", "qwen"),
@@ -103,8 +106,11 @@ def load_settings() -> Settings:
         cache_ttl_hours=int(os.getenv("CACHE_TTL_HOURS", "168")),
         apollo_api_key=os.getenv("APOLLO_API_KEY") or None,
         hubspot_token=os.getenv("HUBSPOT_TOKEN") or None,
+        sequencer=os.getenv("SEQUENCER", "instantly").strip().lower(),
         instantly_api_key=os.getenv("INSTANTLY_API_KEY") or None,
         instantly_campaign_id=os.getenv("INSTANTLY_CAMPAIGN_ID") or None,
+        smartlead_api_key=os.getenv("SMARTLEAD_API_KEY") or None,
+        smartlead_campaign_id=os.getenv("SMARTLEAD_CAMPAIGN_ID") or None,
         smtp_host=os.getenv("SMTP_HOST", "localhost"),
         smtp_port=int(os.getenv("SMTP_PORT", "1025")),
         from_email=os.getenv("FROM_EMAIL", "demo@researchpilot.example"),

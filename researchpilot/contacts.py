@@ -1,7 +1,8 @@
 """Step 4: find the right people and titles.
 
-Demo mode (the default) makes up contacts on the reserved `.example` domain, so
-nothing downstream can ever reach a real inbox. With DEMO_MODE=false and an
+Demo mode (the default) makes up contacts on subdomains of example.com, a domain
+reserved by IANA for documentation (RFC 2606) that accepts no mail. CRMs accept
+the address format, but nothing downstream can ever reach a real inbox. With DEMO_MODE=false and an
 Apollo master key, it uses Apollo's People API Search, which uses no credits
 and returns no email addresses.
 """
@@ -34,7 +35,7 @@ def synthetic_contacts(research: Research, titles: list[str], limit: int = 3) ->
                 first_name=first,
                 last_name=last,
                 title=title,
-                email=f"{first}.{last}@{slug}.example".lower(),
+                email=f"{first}.{last}@{slug}.example.com".lower(),
                 company=research.company_name,
                 domain=research.domain,
                 synthetic=True,
